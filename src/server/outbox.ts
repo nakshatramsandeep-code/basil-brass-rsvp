@@ -109,7 +109,7 @@ async function sendOne(c: Claimed): Promise<SendResult> {
     }
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { ...resendHeaders(), "Idempotency-Key": c.dedupe_key.slice(0, 250) },
+      headers: { ...resendHeaders(), "Idempotency-Key": `row-${c.id}-${c.dedupe_key}`.slice(0, 250) },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(20_000),
     });
