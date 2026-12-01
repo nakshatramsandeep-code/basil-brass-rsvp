@@ -4,7 +4,7 @@ Upload **one Excel guest list per event**. The system emails every guest, chases
 
 > **Hard rule:** the system talks to guests and the host only. It never emails a caterer and no caterer address exists anywhere. The `caterer_<EVENT_ID>.xlsx` file is attached to the host's email; the host forwards it.
 
-Stack: Next.js 15 (App Router) + TypeScript + Tailwind, Neon Postgres (Drizzle ORM), Resend (send + inbound), ExcelJS, Zod, Vitest. Optional Google Gemini API (`gemini-2.5-flash`) for reply parsing with a deterministic regex fallback. **No login anywhere.**
+Stack: Next.js 15 (App Router) + TypeScript + Tailwind, Neon Postgres (Drizzle ORM), Resend (send + inbound), ExcelJS, Zod, Vitest. Optional Google Gemini API (`gemini-3.8-flash`) for reply parsing with a deterministic regex fallback. **No login anywhere.**
 
 ## Architecture
 
