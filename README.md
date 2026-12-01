@@ -165,3 +165,11 @@ $env:CRON_SECRET="..."; npm run e2e -- https://<your-app>.vercel.app
 6. **2:10 Close** - wait for the window to close, or call `POST /api/events/<id>/close` (same path as the natural close). Show the VIP **ESCALATION [G004]** email, the confirmed/waitlist emails, and no emails to declined/opted-out guests.
 7. **2:30 Final** - show the `[EV-01] Final headcount` email with its two attachments (`attendance_EV-01.xlsx`, `caterer_EV-01.xlsx`), the exact graded lines at `GET /api/events/<id>/final`, a late reply being ignored, and that the numbers match the dashboard.
 8. **2:50 Wrap** - GitHub repo, `npm test` and `scripts/e2e.ts` passing.
+
+## Recording the demo video
+
+`scripts/record-demo.ts` drives your installed Chrome through the whole story (bad file, good file, replies, reminders, close, final numbers, other pages) with on-screen captions and stitches the frames with ffmpeg. Run it against a server in `EMAIL_MODE=log` on a disposable database:
+
+```powershell
+$env:BASE_URL="http://localhost:3000"; $env:CRON_SECRET="..."; npx tsx scripts/record-demo.ts   # -> demo/basil-brass-demo.mp4
+```
