@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
-import { db, schema } from "@/db/client";
+import { db, getPool, schema } from "@/db/client";
 import { buildNotes, finalSubject, renderFinalEmailText, renderFinalHtml, renderFinalText } from "@/lib/final-email";
 import { extractNewestText, parseReply } from "@/lib/reply-parser";
 import { closesAt as calcCloses, nextReminder } from "@/lib/schedule";
@@ -407,5 +407,29 @@ export async function getEventDetail(eventId: string) {
     emails: emails.map((e) => ({ id: e.id, type: e.type, to: e.toEmail, subject: e.subject, status: e.status, attempts: e.attempts, error: e.error, guest_id: e.guestId, created_at: e.createdAt.toISOString(), sent_at: e.sentAt?.toISOString() ?? null })),
     final_email: { ...finalEmail, email_body: renderFinalEmailText(fin) },
     final_email_status: finalRow ? finalRow.status : closed ? "PENDING" : "NOT_YET",
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Needs attention                                                     */
+/* ------------------------------------------------------------------ */
+export async function getAttention() {
+  const d = db();
+  const rejected = await d.select().from(schema.uploads).where(eq(schema.uploads.status, "REJECTED")).orderBy(desc(schema.uploads.createdAt)).limit(50);
+  const failed = await getPool().query<{ event_id: string; n: number; err: string | null; at: Date }>(
+    `select event_id, count(*)::int n, max(error) err, max(created_at) at from emails where status='FAILED' group by event_id order by max(created_at) desc limit 50`,
+  );
+  const running = await d.select().from(schema.events).where(eq(schema.events.status, "RUNNING"));
+  const live: { event_id: string; name: string; closes_at: string; silent_vips: { guest_id: string; name: string }[]; awaiting_clarification: number }[] = [];
+  for (const ev of running) {
+    const rows = await d.select().from(schema.guests).where(eq(schema.guests.eventId, ev.eventId)).orderBy(asc(schema.guests.ord));
+    const silent = rows.filter((g) => g.vip && g.replyState === "NONE").map((g) => ({ guest_id: g.guestId, name: g.name }));
+    const unclear = rows.filter((g) => g.replyState === "UNCLEAR").length;
+    if (silent.length || unclear) live.push({ event_id: ev.eventId, name: ev.name, closes_at: ev.closesAt.toISOString(), silent_vips: silent, awaiting_clarification: unclear });
+  }
+  return {
+    rejected_uploads: rejected.map((u) => ({ id: u.id, event_id: u.eventId, filename: u.filename, created_at: u.createdAt.toISOString(), errors: u.errors })),
+    failed_emails: failed.rows.map((r) => ({ event_id: r.event_id, count: r.n, sample_error: r.err, last_at: new Date(r.at).toISOString() })),
+    running_events: live,
   };
 }

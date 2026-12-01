@@ -1,9 +1,10 @@
 "use client";
 import { usePathname } from "next/navigation";
 
-/** Top bar for inner pages; the home page has its own sidebar shell. */
+/** Top bar for event pages; the app-shell pages (home, events, attention, health) have their own sidebar. */
 export default function SiteHeader() {
-  if (usePathname() === "/") return null;
+  const path = usePathname();
+  if (!path.startsWith("/event/")) return null;
   return (
     <header className="border-b border-stone-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
