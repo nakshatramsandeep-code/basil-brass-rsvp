@@ -142,7 +142,7 @@ export default function Home() {
         </div>
         {!loaded ? <p className="mt-3 text-sm text-stone-500">Loading...</p> : events.length === 0 && rejected.length === 0 ? <p className="mt-3 text-sm text-stone-500">No events yet. Upload a guest list to get started.</p> : (
           <ul className="mt-3 space-y-2">
-            {events.slice(0, 8).map((e) => (
+            {events.slice(0, 5).map((e) => (
               <li key={e.event_id}>
                 <a href={`/event/${encodeURIComponent(e.event_id)}`} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-stone-50">
                   <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", e.status === "RUNNING" ? "bg-emerald-100 text-emerald-700" : "bg-stone-100 text-stone-500")}><Icon name="events" className="h-4 w-4" /></span>
@@ -154,7 +154,7 @@ export default function Home() {
                 </a>
               </li>
             ))}
-            {rejected.map((u) => (
+            {rejected.slice(0, 1).map((u) => (
               <li key={`r${u.id}`} className="rounded-xl px-2 py-2">
                 <details>
                   <summary className="flex cursor-pointer list-none items-center gap-3">
