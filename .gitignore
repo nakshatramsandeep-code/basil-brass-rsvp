@@ -11,3 +11,8 @@ out
 .vercel
 .env*
 demo/
+
+# personal demo workbooks (contain a real mailbox address) - regenerate with scripts/make-demo.ts / make-gmail-e2e.ts
+fixtures/dummy-demo.xlsx
+fixtures/gmail-e2e.xlsx
+fixtures/data.xlsx
