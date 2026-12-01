@@ -67,7 +67,7 @@ export async function ingestUpload(buf: Buffer, filename: string | null): Promis
   if (existing) {
     return reject([
       ...issues,
-      { severity: "error", sheet: "Event", row: 2, column: "event_id", message: `event_id "${ev.eventId}" already exists; a live or finished event is never overwritten.`, fix: "Use a new, unique event_id in the Event sheet and upload again." },
+      { severity: "error", sheet: "Event", row: 2, column: "event_id", message: `event_id "${ev.eventId}" already exists; a live or finished event is never overwritten.`, fix: `Change event_id in the Event sheet to a new, unique value (for example "${ev.eventId}-${Math.random().toString(36).slice(2, 5).toUpperCase()}") and upload again.` },
     ]);
   }
 
