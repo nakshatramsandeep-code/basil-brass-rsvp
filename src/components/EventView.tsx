@@ -1,6 +1,15 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
-import { Card, Chip, cx, fmtTime, Kpi, useNow, usePoll } from "./ui";
+import { Card, Chip, cx, fmtTime, useNow, usePoll } from "./ui";
+
+function Tile({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+      <div className="text-[11px] font-semibold uppercase tracking-widest text-stone-500">{label}</div>
+      <div className="mt-2 text-4xl font-bold tabular-nums text-stone-900">{value}</div>
+    </div>
+  );
+}
 
 interface Guest {
   guest_id: string; name: string; email: string; vip: boolean; status: string; seats: number; reply_state: string; plus_ones: number;
@@ -84,16 +93,16 @@ export default function EventView({ id }: { id: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <a href="/" className="text-sm text-basil-700 hover:underline">&larr; All events</a>
-          <h1 className="mt-1 text-2xl font-bold text-basil-900">{d.event.name}</h1>
+          <h1 className="mt-2 font-serif text-4xl font-semibold text-stone-900">{d.event.name}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
             <span className="font-mono font-semibold">{d.event.event_id}</span>
             <Chip label={d.event.status} />
             <span>Host: {d.event.host_email}</span>
           </div>
         </div>
-        <div className="rounded-xl border border-stone-200 bg-white px-5 py-3 text-right shadow-sm">
+        <div className="rounded-2xl border border-stone-200 bg-white px-5 py-3 text-right shadow-sm">
           <div className="text-xs uppercase tracking-wide text-stone-500">{closed ? "Window closed" : "Window closes in"}</div>
-          <div className="font-mono text-3xl font-bold tabular-nums text-basil-900" data-testid="countdown">{closed ? fmtTime(d.event.closed_at) : countdown(left)}</div>
+          <div className="font-mono text-3xl font-bold tabular-nums text-stone-900" data-testid="countdown">{closed ? fmtTime(d.event.closed_at) : countdown(left)}</div>
           <div className="text-xs text-stone-500">Closes {fmtTime(d.event.closes_at)} IST - reminders every {d.event.reminder_gap_minutes} min (max 2)</div>
         </div>
       </div>
@@ -101,70 +110,73 @@ export default function EventView({ id }: { id: string }) {
       {d.event.warnings.length > 0 && <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{d.event.warnings.map((w, i) => <div key={i}>Warning: {w.message}</div>)}</div>}
       {d.provisional && <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>PROVISIONAL numbers.</b> These are computed live with the same allocation as the final email and can still change until the window closes.</div>}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Venue capacity" value={t.venue_capacity} />
-        <Kpi label={`Confirmed headcount${prov}`} value={t.headcount} hint="incl. plus-ones" tone="good" />
-        <Kpi label="Seats left" value={t.seats_left} tone={t.seats_left === 0 ? "warn" : undefined} />
-        <Kpi label="Attending parties" value={t.attending_parties} />
-        <Kpi label="Declined" value={t.declined} />
-        <Kpi label="Waitlisted" value={t.waitlisted} tone={t.waitlisted ? "warn" : undefined} />
-        <Kpi label="No reply" value={t.no_reply} tone="info" />
-        <Kpi label="Awaiting clarification" value={t.awaiting_clarification} tone={t.awaiting_clarification ? "warn" : undefined} />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="rounded-2xl bg-[#1f6b47] p-6 text-white shadow-sm lg:col-span-2">
+          <div className="text-xs font-semibold uppercase tracking-widest text-emerald-100/80">Confirmed headcount &middot; incl. plus-ones{d.provisional ? " · provisional" : ""}</div>
+          <div className="mt-4 flex items-end gap-3">
+            <span className="font-serif text-8xl leading-none" data-testid="headcount">{t.headcount}</span>
+            <span className="pb-2 text-lg text-emerald-100/90">of {t.venue_capacity} seats &middot; {pct}%</span>
+          </div>
+          <div className="mt-5 h-3 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={t.headcount} aria-valuemax={t.venue_capacity}>
+            <div className="h-full rounded-full bg-[#d9ab3b] transition-all" style={{ width: `${pct}%` }} />
+          </div>
+          <div className="mt-3 text-sm text-emerald-50">{t.seats_left} seats left &middot; {t.attending_parties} attending parties &middot; {t.waitlisted} waitlisted</div>
+        </section>
+        <div className="grid grid-cols-2 gap-3">
+          <Tile label="Venue capacity" value={t.venue_capacity} />
+          <Tile label="Declined" value={t.declined} />
+          <Tile label="No reply" value={t.no_reply} />
+          <Tile label="Awaiting clarification" value={t.awaiting_clarification} />
+        </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Capacity">
-          <div className="flex items-end justify-between text-sm"><span className="font-semibold">{t.headcount} of {t.venue_capacity} seats</span><span className="text-stone-500">{pct}%</span></div>
-          <div className="mt-2 h-4 overflow-hidden rounded-full bg-stone-100" role="progressbar" aria-valuenow={t.headcount} aria-valuemax={t.venue_capacity}>
-            <div className={cx("h-full rounded-full transition-all", pct >= 100 ? "bg-brass-500" : "bg-basil-500")} style={{ width: `${pct}%` }} />
-          </div>
-        </Card>
-        <Card title={`Dietary requirements${prov}`}>
-          {diet.length === 0 ? <p className="text-sm text-stone-500">none</p> : (
-            <ul className="space-y-1.5">
+      <div className="grid gap-4 lg:grid-cols-5">
+        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm lg:col-span-2">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-stone-500">VIP escalations</h2>
+          {d.escalations.length === 0 ? <p className="mt-3 text-sm text-stone-500">None - every VIP has replied or the window is still open.</p> : (
+            <ul className="mt-3 space-y-2">
+              {d.escalations.map((e) => (
+                <li key={e.guest_id} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm">
+                  <div><b>{e.name}</b> ({e.guest_id}) &middot; {e.email}</div>
+                  <div className="text-xs text-stone-600">{e.reminders_sent} reminders sent, no reply</div>
+                  <div className="mt-1 flex items-center gap-2 text-xs">{e.escalated ? <>Escalated to host <Chip label={e.escalation_email ?? "PENDING"} /></> : <>Escalation email goes to the host at close</>}</div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h2 className="mt-6 text-xs font-semibold uppercase tracking-widest text-stone-500">Dietary requirements{prov}</h2>
+          {diet.length === 0 ? <p className="mt-3 text-sm text-stone-500">none</p> : (
+            <ul className="mt-3 space-y-2">
               {diet.map(([k, n]) => (
                 <li key={k} className="flex items-center gap-3 text-sm">
-                  <span className="w-40 shrink-0 truncate">{k}</span>
-                  <div className="h-3 flex-1 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-brass-500" style={{ width: `${(n / maxDiet) * 100}%` }} /></div>
+                  <span className="w-32 shrink-0 truncate">{k}</span>
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-[#d9ab3b]" style={{ width: `${(n / maxDiet) * 100}%` }} /></div>
                   <span className="w-6 text-right font-semibold tabular-nums">{n}</span>
                 </li>
               ))}
             </ul>
           )}
-        </Card>
+        </section>
+
+        <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm lg:col-span-3">
+          <h2 className="text-xs font-semibold uppercase tracking-widest text-stone-500">Who is coming?</h2>
+          <div className="mb-3 mt-3 flex flex-wrap gap-2">
+            {tabs.map(([k, label, n]) => (
+              <button key={k} onClick={() => setTab(k)} className={cx("rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset", tab === k ? "bg-[#1f6b47] text-white ring-[#1f6b47]" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50")}>{label} ({n})</button>
+            ))}
+          </div>
+          {tabGuests.length === 0 ? <p className="text-sm text-stone-500">Nobody here yet.</p> : (
+            <ul className="space-y-1.5 text-sm">
+              {tabGuests.map((g) => (
+                <li key={g.guest_id} className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-2">
+                  <span>{g.name} {g.vip && <span className="ml-1 rounded bg-brass-100 px-1.5 text-xs font-semibold text-brass-600">VIP</span>}</span>
+                  <span className="text-stone-500">{g.status === "ATTENDING" ? `party of ${g.seats}` : g.reason ?? ""}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
-
-      {d.escalations.length > 0 && (
-        <Card title="VIP escalations" className="border-red-200">
-          <ul className="divide-y divide-stone-100 text-sm">
-            {d.escalations.map((e) => (
-              <li key={e.guest_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span><b>{e.name}</b> ({e.guest_id}) - {e.email} - {e.reminders_sent} reminder(s), no reply</span>
-                <span>{e.escalated ? <>Escalated to host <Chip label={e.escalation_email ?? "PENDING"} /></> : <Chip label="NO_REPLY" />}</span>
-              </li>
-            ))}
-          </ul>
-          {!closed && <p className="mt-2 text-xs text-stone-500">An ESCALATION email goes to the host when the window closes. It is the host&apos;s call.</p>}
-        </Card>
-      )}
-
-      <Card title="Who is coming?">
-        <div className="mb-3 flex flex-wrap gap-2">
-          {tabs.map(([k, label, n]) => (
-            <button key={k} onClick={() => setTab(k)} className={cx("rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset", tab === k ? "bg-basil-600 text-white ring-basil-600" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50")}>{label} ({n})</button>
-          ))}
-        </div>
-        {tabGuests.length === 0 ? <p className="text-sm text-stone-500">Nobody here yet.</p> : (
-          <ul className="grid gap-1 text-sm sm:grid-cols-2">
-            {tabGuests.map((g) => (
-              <li key={g.guest_id} className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-1.5">
-                <span>{g.name} {g.vip && <span className="ml-1 rounded bg-brass-100 px-1.5 text-xs font-semibold text-brass-600">VIP</span>}</span>
-                <span className="text-stone-500">{g.status === "ATTENDING" ? `party of ${g.seats}` : g.reason ?? ""}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
 
       <Card title="Guests" right={<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search id, name, email, status..." className="w-56 rounded-lg border border-stone-300 px-3 py-1.5 text-sm" aria-label="Search guests" />}>
         <div className="overflow-x-auto">

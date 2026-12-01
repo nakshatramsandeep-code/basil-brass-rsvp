@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Fraunces } from "next/font/google";
 import "./globals.css";
+
+const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Basil & Brass - RSVP Headcount",
@@ -8,8 +11,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
+    <html lang="en" className={serif.variable}>
+      <body className="min-h-screen bg-[#f4f3ee] text-stone-900 antialiased">
         <header className="border-b border-stone-200 bg-white">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
             <a href="/" className="flex items-center gap-2 font-semibold text-basil-900">

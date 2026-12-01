@@ -60,7 +60,7 @@ export default function Home() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-basil-900">RSVP headcount, handled.</h1>
+        <h1 className="font-serif text-4xl font-semibold text-stone-900">RSVP headcount, handled.</h1>
         <p className="mt-1 max-w-2xl text-stone-600">Upload one guest list per event. We invite everyone, chase non-repliers, read free-text replies, enforce venue capacity (VIPs first) and email the host a reliable final headcount.</p>
       </div>
 
