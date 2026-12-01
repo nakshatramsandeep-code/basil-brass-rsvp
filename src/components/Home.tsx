@@ -77,44 +77,6 @@ export default function Home() {
         <h2 className="mt-3 font-serif text-xl font-semibold leading-snug">Nobody chases a guest.</h2>
         <p className="mt-1 text-sm text-emerald-50/90">Invites, reminders, free-text replies and VIP-first seating run on their own. The host gets one reliable final headcount.</p>
       </section>
-
-      <section className={cx(card, "p-5")}>
-        <div className="flex items-center justify-between">
-          <h2 className="font-serif text-lg font-semibold text-stone-900">History</h2>
-          <a href="/events" className="text-xs font-medium text-[#1f6b47] hover:underline">View all</a>
-        </div>
-        {!loaded ? <p className="mt-3 text-sm text-stone-500">Loading...</p> : events.length === 0 && rejected.length === 0 ? <p className="mt-3 text-sm text-stone-500">No events yet. Upload a guest list to get started.</p> : (
-          <ul className="mt-3 space-y-2">
-            {events.slice(0, 6).map((e) => (
-              <li key={e.event_id}>
-                <a href={`/event/${encodeURIComponent(e.event_id)}`} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-stone-50">
-                  <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", e.status === "RUNNING" ? "bg-emerald-100 text-emerald-700" : "bg-stone-100 text-stone-500")}><Icon name="events" className="h-4 w-4" /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{e.name}</span>
-                    <span className="block truncate text-xs text-stone-500">{e.event_id} - {e.headcount}/{e.venue_capacity} seats</span>
-                  </span>
-                  <Chip label={e.status} />
-                </a>
-              </li>
-            ))}
-            {rejected.map((u) => (
-              <li key={`r${u.id}`} className="rounded-xl px-2 py-2">
-                <details>
-                  <summary className="flex cursor-pointer list-none items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700"><Icon name="alert" className="h-4 w-4" /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{u.filename ?? "upload"}</span>
-                      <span className="block truncate text-xs text-stone-500">{u.event_id ?? "UNKNOWN"} - {fmtTime(u.created_at)}</span>
-                    </span>
-                    <Chip label="REJECTED" />
-                  </summary>
-                  <div className="mt-2"><Issues errors={u.errors.filter((x) => x.severity === "error")} /></div>
-                </details>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </>
   );
 
@@ -170,6 +132,44 @@ export default function Home() {
             <p className="text-sm font-semibold text-red-800">{errors.length} problem{errors.length === 1 ? "" : "s"} found - nothing was sent to any guest. The host has been emailed the same list.</p>
             <Issues errors={errors} />
           </div>
+        )}
+      </section>
+
+      <section className={cx(card, "p-5")}>
+        <div className="flex items-center justify-between">
+          <h2 className="font-serif text-lg font-semibold text-stone-900">History</h2>
+          <a href="/events" className="text-xs font-medium text-[#1f6b47] hover:underline">View all</a>
+        </div>
+        {!loaded ? <p className="mt-3 text-sm text-stone-500">Loading...</p> : events.length === 0 && rejected.length === 0 ? <p className="mt-3 text-sm text-stone-500">No events yet. Upload a guest list to get started.</p> : (
+          <ul className="mt-3 space-y-2">
+            {events.slice(0, 8).map((e) => (
+              <li key={e.event_id}>
+                <a href={`/event/${encodeURIComponent(e.event_id)}`} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-stone-50">
+                  <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", e.status === "RUNNING" ? "bg-emerald-100 text-emerald-700" : "bg-stone-100 text-stone-500")}><Icon name="events" className="h-4 w-4" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{e.name}</span>
+                    <span className="block truncate text-xs text-stone-500">{e.event_id} - {e.guests} guests - {e.headcount}/{e.venue_capacity} seats - closes {fmtTime(e.closes_at)}</span>
+                  </span>
+                  <Chip label={e.status} />
+                </a>
+              </li>
+            ))}
+            {rejected.map((u) => (
+              <li key={`r${u.id}`} className="rounded-xl px-2 py-2">
+                <details>
+                  <summary className="flex cursor-pointer list-none items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-700"><Icon name="alert" className="h-4 w-4" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{u.filename ?? "upload"}</span>
+                      <span className="block truncate text-xs text-stone-500">{u.event_id ?? "UNKNOWN"} - {fmtTime(u.created_at)}</span>
+                    </span>
+                    <Chip label="REJECTED" />
+                  </summary>
+                  <div className="mt-2"><Issues errors={u.errors.filter((x) => x.severity === "error")} /></div>
+                </details>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </Shell>
