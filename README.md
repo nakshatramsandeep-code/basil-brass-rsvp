@@ -4,7 +4,7 @@ Upload **one Excel guest list per event**. The system emails every guest, chases
 
 > **Hard rule:** the system talks to guests and the host only. It never emails a caterer and no caterer address exists anywhere. The `caterer_<EVENT_ID>.xlsx` file is attached to the host's email; the host forwards it.
 
-Stack: Next.js 15 (App Router) + TypeScript + Tailwind, Neon Postgres (Drizzle ORM), Resend (send + inbound), ExcelJS, Zod, Vitest. Optional Anthropic API (`claude-haiku-5-5`) for reply parsing with a deterministic regex fallback. **No login anywhere.**
+Stack: Next.js 15 (App Router) + TypeScript + Tailwind, Neon Postgres (Drizzle ORM), Resend (send + inbound), ExcelJS, Zod, Vitest. Optional Google Gemini API (`gemini-2.5-flash`) for reply parsing with a deterministic regex fallback. **No login anywhere.**
 
 ## Architecture
 
@@ -68,7 +68,7 @@ npm run dev                 # http://localhost:3000
 | `RESEND_API_KEY`, `RESEND_FROM` | Sending. `RESEND_FROM` must be on a **verified domain** (see below) |
 | `RESEND_WEBHOOK_SECRET` | Signing secret of the `email.received` webhook (svix `whsec_...`) |
 | `REPLY_TO_DOMAIN` | Inbound domain. Reply-To becomes `rsvp+EV-01.G001@<domain>` |
-| `ANTHROPIC_API_KEY` (optional), `ANTHROPIC_MODEL` | LLM reply parsing; regex fallback is used when unset or failing |
+| `GEMINI_API_KEY` (optional), `GEMINI_MODEL` | LLM reply parsing; regex fallback is used when unset or failing |
 | `CRON_SECRET` | Lets callers use the `?now=` time-travel override on the tick (used only by the e2e script) and authenticates Vercel Cron |
 | `EMAIL_MODE` | `live` = send through Resend; `log` = write to the DB email log only (nothing leaves the system) |
 

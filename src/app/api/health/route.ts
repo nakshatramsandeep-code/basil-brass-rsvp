@@ -16,6 +16,6 @@ export async function GET() {
     time: new Date().toISOString(),
     db: dbStatus,
     email_mode: (process.env.EMAIL_MODE ?? "log").toLowerCase() === "live" ? "live" : "log",
-    llm: process.env.ANTHROPIC_API_KEY ? "enabled" : "regex-only",
+    llm: process.env.GEMINI_API_KEY ? "enabled" : "regex-only",
   });
 }
