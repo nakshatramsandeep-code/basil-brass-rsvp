@@ -82,12 +82,6 @@ export default function EventView({ id }: { id: string }) {
   const tabGuests = d.guests.filter((g) => g.status === tab);
   const prov = d.provisional ? " (provisional)" : "";
 
-  async function closeNow() {
-    if (!confirm("Demo/testing helper: close the RSVP window now? This freezes the headcount and sends the final email.")) return;
-    await fetch(`/api/events/${encodeURIComponent(id)}/close`, { method: "POST" });
-    await load();
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -204,77 +198,30 @@ export default function EventView({ id }: { id: string }) {
         </div>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SimulatePanel id={id} guests={d.guests} disabled={closed} onDone={load} />
-        <Card title="Final email to host" right={closed ? <span className="flex flex-wrap gap-2"><a href={`/api/events/${encodeURIComponent(id)}/attendance-file`} className="rounded-lg bg-basil-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-basil-700">Download attendance_{d.event.event_id}.xlsx</a><a href={`/api/events/${encodeURIComponent(id)}/caterer-file`} className="rounded-lg bg-basil-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-basil-700">Download caterer_{d.event.event_id}.xlsx</a></span> : <span className="text-xs text-stone-500">Caterer file is available after close</span>}>
-          <div className="mb-2 text-xs text-stone-500">To: {d.event.host_email} - Subject: <b>{d.final_email.subject}</b> - Status: <Chip label={d.final_email_status === "NOT_YET" ? "PENDING" : d.final_email_status} /> {d.provisional && "(preview with provisional numbers)"}</div>
-          <pre className="max-h-80 overflow-auto rounded-lg bg-stone-900 p-3 text-xs leading-relaxed text-stone-100" data-testid="final-preview">{d.final_email.email_body}</pre>
-          <p className="mt-2 text-xs text-stone-500">The caterer file is attached to the host&apos;s email only. This system never emails a caterer - the host forwards it.</p>
-          {!closed && <button onClick={closeNow} className="mt-3 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">DEMO helper: close window now</button>}
-        </Card>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title={`Email log (${d.emails.length})`}>
-          <div className="max-h-96 overflow-auto">
-            <table className="min-w-full text-xs">
-              <thead className="sticky top-0 bg-white text-left uppercase tracking-wide text-stone-500"><tr><th className="py-1 pr-2">Type</th><th className="pr-2">To</th><th className="pr-2">Subject</th><th>Status</th></tr></thead>
-              <tbody className="divide-y divide-stone-100">
-                {[...d.emails].reverse().map((e) => (
-                  <tr key={e.id} className="align-top"><td className="py-1 pr-2 font-semibold">{e.type}</td><td className="pr-2">{e.to}</td><td className="pr-2">{e.subject}</td><td><Chip label={e.status} />{e.error && <div className="text-red-600" title={e.error}>retrying</div>}</td></tr>
-                ))}
-              </tbody>
-            </table>
+      <Card title="Files for the host">
+        {closed ? (
+          <div className="flex flex-wrap gap-2">
+            <a href={`/api/events/${encodeURIComponent(id)}/attendance-file`} className="rounded-lg bg-[#1f6b47] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#185a3b]">Download attendance_{d.event.event_id}.xlsx</a>
+            <a href={`/api/events/${encodeURIComponent(id)}/caterer-file`} className="rounded-lg bg-[#1f6b47] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#185a3b]">Download caterer_{d.event.event_id}.xlsx</a>
           </div>
-        </Card>
-        <Card title="Timeline">
-          <ol className="max-h-96 space-y-1.5 overflow-auto text-xs">
-            {[...d.timeline].reverse().map((e, i) => (
-              <li key={i} className="flex gap-2"><span className="w-28 shrink-0 text-stone-400">{fmtTime(e.at)}</span><span><b>{e.kind}</b> {e.text}</span></li>
-            ))}
-          </ol>
-        </Card>
-      </div>
-    </div>
-  );
-}
+        ) : (
+          <p className="text-sm text-stone-500">The attendance sheet (every guest, with names) and the caterer file (attending guests only) are available once the RSVP window closes. They are also attached to the final email sent to {d.event.host_email}.</p>
+        )}
+        <p className="mt-3 text-xs text-stone-500">This system never emails a caterer - the host forwards the caterer file.</p>
+      </Card>
 
-function SimulatePanel({ id, guests, disabled, onDone }: { id: string; guests: Guest[]; disabled: boolean; onDone: () => Promise<void> }) {
-  const [email, setEmail] = useState("");
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [res, setRes] = useState<string | null>(null);
-  const chosen = email || guests[0]?.email || "";
-  async function go() {
-    setBusy(true);
-    setRes(null);
-    try {
-      const r = await fetch(`/api/events/${encodeURIComponent(id)}/replies`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: chosen, body: text }) });
-      const j = await r.json();
-      setRes(j.ok ? `${j.outcome}: ${j.parsed ? `${j.parsed.intent}, +${j.parsed.plusOnes}, dietary [${j.parsed.dietary.join(", ")}], confidence ${j.parsed.confidence}` : "ignored"}` : `Error: ${j.error}`);
-      await onDone();
-    } catch {
-      setRes("Could not reach the server.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Card title="Simulate guest reply (demo)">
-      <div className="space-y-2 text-sm">
-        <select value={chosen} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-lg border border-stone-300 px-3 py-2" aria-label="Guest">
-          {guests.map((g) => <option key={g.guest_id} value={g.email}>{g.guest_id} - {g.name}{g.vip ? " (VIP)" : ""}</option>)}
-        </select>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder={'e.g. "Yes! will bring my wife, vegetarian for me and Jain for her"'} className="w-full rounded-lg border border-stone-300 px-3 py-2" aria-label="Reply text" />
-        <div className="flex flex-wrap gap-1.5">
-          {["Yes, count me in +1, vegetarian", "maybe, let me check", "can't make it", "please stop emailing me", "haan bhai aaunga, 2 colleagues bhi"].map((s) => (
-            <button key={s} type="button" onClick={() => setText(s)} className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-700 hover:bg-stone-200">{s}</button>
-          ))}
+      <Card title={`Email log (${d.emails.length})`}>
+        <div className="max-h-96 overflow-auto">
+          <table className="min-w-full text-xs">
+            <thead className="sticky top-0 bg-white text-left uppercase tracking-wide text-stone-500"><tr><th className="py-1 pr-2">Type</th><th className="pr-2">To</th><th className="pr-2">Subject</th><th>Status</th></tr></thead>
+            <tbody className="divide-y divide-stone-100">
+              {[...d.emails].reverse().map((e) => (
+                <tr key={e.id} className="align-top"><td className="py-1 pr-2 font-semibold">{e.type}</td><td className="pr-2">{e.to}</td><td className="pr-2">{e.subject}</td><td><Chip label={e.status} />{e.error && <div className="text-red-600" title={e.error}>retrying</div>}</td></tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <button disabled={busy || !text.trim()} onClick={go} className="rounded-lg bg-basil-600 px-4 py-2 font-semibold text-white hover:bg-basil-700 disabled:opacity-50">{busy ? "Sending..." : "Send reply"}</button>
-        {disabled && <p className="text-xs text-stone-500">The window is closed: replies are logged and ignored.</p>}
-        {res && <p className="rounded-lg bg-stone-100 p-2 text-xs" data-testid="sim-result">{res}</p>}
-      </div>
-    </Card>
+      </Card>
+    </div>
   );
 }

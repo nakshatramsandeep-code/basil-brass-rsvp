@@ -160,8 +160,8 @@ $env:CRON_SECRET="..."; npm run e2e -- https://<your-app>.vercel.app
 1. **0:00 Home page** - open the deployed URL (no login). Show the drag-and-drop box and "Download blank template".
 2. **0:20 Bad file** - drop `fixtures/broken-many-problems.xlsx`. Show the table of *every* problem with sheet/row/column/fix, "nothing was sent to any guest", and the rejection email `[EV-01] Action needed: fix your guest list` in the log.
 3. **0:50 Good file** - drop `fixtures/happy-path.xlsx` (change `event_id` if it already exists). Open the event: countdown, PROVISIONAL KPIs, 10 INVITE emails in the email log.
-4. **1:15 Replies** - in *Simulate guest reply* send: "yes, vegetarian for me and Jain for my husband", "Count me in +2, one vegan", "maybe, let me check" (one clarification appears), "please stop emailing me", "can't make it". Show parsed intent/plus-ones/dietary and live numbers.
+4. **1:15 Replies** - reply from a real inbox (or `POST /api/events/<id>/replies` with `{from, body}`): "yes, vegetarian for me and Jain for my husband", "Count me in +2, one vegan", "maybe, let me check" (one clarification appears), "please stop emailing me", "can't make it". Show the live numbers update on the event page.
 5. **1:50 Reminders** - show reminders #1/#2 going only to silent guests (via the 15 s tick or `GET /api/cron/tick`).
-6. **2:10 Close** - click *DEMO helper: close window now* (same path as the natural close). Show the VIP **ESCALATION [G004]** email, confirmed/waitlist emails, and no emails to declined/opted-out guests.
-7. **2:30 Final** - show the exact `[EV-01] Final headcount` body, Notes, the downloadable `caterer_EV-01.xlsx`, a late reply being ignored, and that numbers match the dashboard.
+6. **2:10 Close** - wait for the window to close, or call `POST /api/events/<id>/close` (same path as the natural close). Show the VIP **ESCALATION [G004]** email, the confirmed/waitlist emails, and no emails to declined/opted-out guests.
+7. **2:30 Final** - show the `[EV-01] Final headcount` email with its two attachments (`attendance_EV-01.xlsx`, `caterer_EV-01.xlsx`), the exact graded lines at `GET /api/events/<id>/final`, a late reply being ignored, and that the numbers match the dashboard.
 8. **2:50 Wrap** - GitHub repo, `npm test` and `scripts/e2e.ts` passing.
