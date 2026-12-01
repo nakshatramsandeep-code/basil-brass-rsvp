@@ -336,7 +336,7 @@ async function sendDueReminders(eventId: string, now: Date): Promise<number> {
 export async function listEvents() {
   const d = db();
   const evs = await d.select().from(schema.events).orderBy(desc(schema.events.createdAt)).limit(100);
-  const uploads = await d.select().from(schema.uploads).where(eq(schema.uploads.status, "REJECTED")).orderBy(desc(schema.uploads.createdAt)).limit(10);
+  const uploads = await d.select().from(schema.uploads).where(eq(schema.uploads.status, "REJECTED")).orderBy(desc(schema.uploads.createdAt)).limit(3);
   const out = [];
   for (const e of evs) {
     const rows = await d.select().from(schema.guests).where(eq(schema.guests.eventId, e.eventId)).orderBy(asc(schema.guests.ord));
