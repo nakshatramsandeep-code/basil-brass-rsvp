@@ -14,10 +14,11 @@ export const GET = safe(async (_req: Request, ctx: { params: Promise<{ id: strin
     status: d.event.status,
     to: d.event.host_email,
     subject: d.final_email.subject,
-    body: d.final_email.body,
+    body: d.final_email.body, // exact graded format (one line per guest)
+    email_body: d.final_email.email_body, // what is actually emailed to the host
+    attachments: [`caterer_${d.event.event_id}.xlsx`, `attendance_${d.event.event_id}.xlsx`],
     notes: d.final_email.notes,
     email_status: d.final_email_status,
     total_headcount: d.totals.headcount,
-    attachment: `caterer_${d.event.event_id}.xlsx`,
   });
 });

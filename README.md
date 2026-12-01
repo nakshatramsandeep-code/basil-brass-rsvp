@@ -103,7 +103,11 @@ Vercel Hobby only allows daily crons, so `vercel.json` registers a daily backup 
 
 Bad input always returns structured 4xx JSON; unexpected errors return a generic JSON 5xx with no internals or secrets.
 
-## Final email format (graded)
+## Final email format
+
+By default the host email carries the **summary** (total headcount, dietary counts, notes) and two attachments: `attendance_<EVENT_ID>.xlsx` (every guest with name, email, status, seats, dietary) and `caterer_<EVENT_ID>.xlsx` (attending guests only). The exact per-guest lines below are always returned by `GET /api/events/[id]/final` as `body`; set `FINAL_EMAIL_GUEST_LINES=true` to also put them in the emailed body (use this if a script parses the email itself).
+
+### Parseable format (API `body`, or the email body when `FINAL_EMAIL_GUEST_LINES=true`)
 
 ```
 To: host_email only

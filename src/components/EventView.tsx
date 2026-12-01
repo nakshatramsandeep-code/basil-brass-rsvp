@@ -15,7 +15,7 @@ interface Detail {
   escalations: { guest_id: string; name: string; email: string; reminders_sent: number; escalated: boolean; escalation_email: string | null }[];
   timeline: { at: string; kind: string; text: string }[];
   emails: { id: number; type: string; to: string; subject: string; status: string; attempts: number; error: string | null; created_at: string }[];
-  final_email: { subject: string; body: string };
+  final_email: { subject: string; body: string; email_body: string };
   final_email_status: string;
 }
 
@@ -194,9 +194,9 @@ export default function EventView({ id }: { id: string }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <SimulatePanel id={id} guests={d.guests} disabled={closed} onDone={load} />
-        <Card title="Final email to host" right={closed ? <a href={`/api/events/${encodeURIComponent(id)}/caterer-file`} className="rounded-lg bg-basil-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-basil-700">Download caterer_{d.event.event_id}.xlsx</a> : <span className="text-xs text-stone-500">Caterer file is available after close</span>}>
+        <Card title="Final email to host" right={closed ? <span className="flex flex-wrap gap-2"><a href={`/api/events/${encodeURIComponent(id)}/attendance-file`} className="rounded-lg bg-basil-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-basil-700">Download attendance_{d.event.event_id}.xlsx</a><a href={`/api/events/${encodeURIComponent(id)}/caterer-file`} className="rounded-lg bg-basil-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-basil-700">Download caterer_{d.event.event_id}.xlsx</a></span> : <span className="text-xs text-stone-500">Caterer file is available after close</span>}>
           <div className="mb-2 text-xs text-stone-500">To: {d.event.host_email} - Subject: <b>{d.final_email.subject}</b> - Status: <Chip label={d.final_email_status === "NOT_YET" ? "PENDING" : d.final_email_status} /> {d.provisional && "(preview with provisional numbers)"}</div>
-          <pre className="max-h-80 overflow-auto rounded-lg bg-stone-900 p-3 text-xs leading-relaxed text-stone-100" data-testid="final-preview">{d.final_email.body}</pre>
+          <pre className="max-h-80 overflow-auto rounded-lg bg-stone-900 p-3 text-xs leading-relaxed text-stone-100" data-testid="final-preview">{d.final_email.email_body}</pre>
           <p className="mt-2 text-xs text-stone-500">The caterer file is attached to the host&apos;s email only. This system never emails a caterer - the host forwards it.</p>
           {!closed && <button onClick={closeNow} className="mt-3 rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">DEMO helper: close window now</button>}
         </Card>

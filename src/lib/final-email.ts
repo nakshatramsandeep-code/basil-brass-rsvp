@@ -112,3 +112,56 @@ export async function buildCatererWorkbook(i: FinalInput): Promise<Buffer> {
   const buf = await wb.xlsx.writeBuffer();
   return Buffer.from(buf as ArrayBuffer);
 }
+
+/**
+ * Body actually emailed to the host. By default it carries the summary only; the guest-by-guest list
+ * (with names) goes in the attendance_<EVENT_ID>.xlsx attachment. Set FINAL_EMAIL_GUEST_LINES=true to put the
+ * exact "G001 | ATTENDING | 2" lines back in the body.
+ */
+export function renderFinalEmailText(i: FinalInput, withGuestLines: boolean = process.env.FINAL_EMAIL_GUEST_LINES === "true"): string {
+  if (withGuestLines) return renderFinalText(i);
+  const n = (s: FinalStatus) => i.guests.filter((g) => g.status === s).length;
+  const lines: string[] = [
+    `Final headcount report - ${i.eventName} (${i.eventId})`,
+    "",
+    `Total headcount: ${i.totalHeadcount}`,
+    `Attending parties: ${n("ATTENDING")} | Declined: ${n("DECLINED")} | Waitlisted: ${n("WAITLISTED")} | No reply: ${n("NO_REPLY")}`,
+    "Dietary requirements:",
+  ];
+  const d = sortedDietary(i.dietary);
+  if (d.length === 0) lines.push("none");
+  else for (const [k, c] of d) lines.push(`${k}: ${c}`);
+  lines.push("", "Notes");
+  for (const x of buildNotes(i)) lines.push(`- ${x}`);
+  lines.push("", `Guest-by-guest list with names and status: attached as attendance_${i.eventId}.xlsx`);
+  lines.push(`Caterer file (attending guests only): attached as caterer_${i.eventId}.xlsx - please forward it to your caterer.`);
+  return lines.join("\n");
+}
+
+/** attendance_<EVENT_ID>.xlsx - every guest, in uploaded order, with name and final status (host-facing). */
+export async function buildAttendanceWorkbook(i: FinalInput): Promise<Buffer> {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "Basil & Brass Events";
+  const ws = wb.addWorksheet("Attendance");
+  ws.columns = [
+    { header: "Guest ID", key: "id", width: 12 },
+    { header: "Name", key: "name", width: 28 },
+    { header: "Email", key: "email", width: 34 },
+    { header: "VIP", key: "vip", width: 7 },
+    { header: "Status", key: "status", width: 14 },
+    { header: "Seats", key: "seats", width: 8 },
+    { header: "Dietary", key: "diet", width: 36 },
+    { header: "Note", key: "note", width: 18 },
+  ];
+  ws.getRow(1).font = { bold: true };
+  for (const g of i.guests)
+    ws.addRow({
+      id: g.guestId, name: g.name, email: g.email, vip: g.vip ? "Yes" : "No", status: g.status,
+      seats: g.status === "ATTENDING" ? g.seats : 0,
+      diet: g.status === "ATTENDING" ? dietaryLabelFor(g.dietaryCounts, g.seats) : "",
+      note: g.reason && g.reason !== "NO" ? g.reason : "",
+    });
+  ws.addRow({});
+  ws.addRow({ id: "Total headcount", seats: i.totalHeadcount }).font = { bold: true };
+  return Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);
+}

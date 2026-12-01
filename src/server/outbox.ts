@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db, getPool, schema } from "@/db/client";
-import { buildCatererWorkbook } from "@/lib/final-email";
+import { buildAttendanceWorkbook, buildCatererWorkbook } from "@/lib/final-email";
 import { loadFinalInput } from "./state";
 
 export type EmailType = "INVITE" | "REMINDER" | "CLARIFY" | "CONFIRMED" | "WAITLIST" | "ESCALATION" | "FINAL" | "REJECTION";
@@ -100,7 +100,11 @@ async function sendOne(c: Claimed): Promise<SendResult> {
       const fin = await loadFinalInput(c.event_id);
       if (fin) {
         const buf = await buildCatererWorkbook(fin);
-        body.attachments = [{ filename: `caterer_${c.event_id}.xlsx`, content: buf.toString("base64") }];
+        const att = await buildAttendanceWorkbook(fin);
+        body.attachments = [
+          { filename: `caterer_${c.event_id}.xlsx`, content: buf.toString("base64") },
+          { filename: `attendance_${c.event_id}.xlsx`, content: att.toString("base64") },
+        ];
       }
     }
     const res = await fetch("https://api.resend.com/emails", {

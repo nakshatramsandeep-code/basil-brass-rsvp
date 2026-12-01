@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/db/client";
-import { buildNotes, finalSubject, renderFinalHtml, renderFinalText } from "@/lib/final-email";
-import { parseReply } from "@/lib/reply-parser";
+import { buildNotes, finalSubject, renderFinalEmailText, renderFinalHtml, renderFinalText } from "@/lib/final-email";
+import { extractNewestText, parseReply } from "@/lib/reply-parser";
 import { closesAt as calcCloses, nextReminder } from "@/lib/schedule";
 import { clarifyMail, confirmedMail, escalationMail, inviteMail, escalationMail as _esc, rejectionMail, reminderMail, waitlistMail } from "@/lib/templates";
 import type { ParsedReply, ReplyState, ValidationIssue } from "@/lib/types";
@@ -177,7 +177,7 @@ export async function processReply(p: {
       .for("update");
     const cur = g.replyState as ReplyState;
     const where = and(eq(schema.guests.eventId, p.eventId), eq(schema.guests.guestId, g.guestId));
-    const base = { lastReplyAt: receivedAt, lastReplyText: p.body.slice(0, 500) };
+    const base = { lastReplyAt: receivedAt, lastReplyText: extractNewestText(p.body).slice(0, 500) };
     const cancelPending = () =>
       tx
         .update(schema.emails)
@@ -262,7 +262,7 @@ export async function closeEvent(eventId: string, now: Date): Promise<boolean> {
       if (note !== g.notes) await tx.update(schema.guests).set({ notes: note }).where(and(eq(schema.guests.eventId, eventId), eq(schema.guests.guestId, g.guestId)));
     }
     // 3) final headcount, exactly once (dedupe key)
-    const text = renderFinalText(fin);
+    const text = renderFinalEmailText(fin);
     await enqueue(tx, { eventId, type: "FINAL", toEmail: ev.hostEmail, subject: finalSubject(eventId), text, html: renderFinalHtml(text), dedupeKey: `${eventId}:FINAL:1` });
     // nothing else may go out to guests after close
     await tx
@@ -405,7 +405,7 @@ export async function getEventDetail(eventId: string) {
     escalations,
     timeline,
     emails: emails.map((e) => ({ id: e.id, type: e.type, to: e.toEmail, subject: e.subject, status: e.status, attempts: e.attempts, error: e.error, guest_id: e.guestId, created_at: e.createdAt.toISOString(), sent_at: e.sentAt?.toISOString() ?? null })),
-    final_email: finalEmail,
+    final_email: { ...finalEmail, email_body: renderFinalEmailText(fin) },
     final_email_status: finalRow ? finalRow.status : closed ? "PENDING" : "NOT_YET",
   };
 }

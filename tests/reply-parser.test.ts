@@ -46,7 +46,11 @@ describe("reply parser (regex fallback)", () => {
     expect(r.intent).toBe("YES");
     expect(r.dietary.sort()).toEqual(["no-onion-garlic", "vegetarian"]);
   });
-  it("non-veg is not vegetarian", () => expect(p("yes, non-veg is fine").dietary).toEqual([]));
+  it("non-veg is recorded as non-vegetarian, never vegetarian", () => {
+    expect(p("yes, non-veg is fine").dietary).toEqual(["non-vegetarian"]);
+    expect(p("hello, yes i am coming alone and i eat non veg").dietary).toEqual(["non-vegetarian"]);
+    expect(p("yes, no non-veg please").dietary).toEqual(["vegetarian"]);
+  });
   it("Hinglish", () => {
     expect(p("haan bhai aaunga, pakka").intent).toBe("YES");
     expect(p("nahi aa paunga yaar").intent).toBe("NO");

@@ -70,3 +70,22 @@ describe("final email", () => {
     expect(wb.getWorksheet("Guests")!.getRow(2).getCell(1).value).toBe("G001");
   });
 });
+
+import { buildAttendanceWorkbook, renderFinalEmailText } from "@/lib/final-email";
+describe("final email body vs attendance sheet", () => {
+  it("default email body has no per-guest lines; the guest lines are available on request", () => {
+    const txt = renderFinalEmailText(input, false);
+    expect(txt).not.toMatch(/G001 \| ATTENDING/);
+    expect(txt).toContain("Total headcount: 2");
+    expect(txt).toContain("attendance_EV-01.xlsx");
+    expect(renderFinalEmailText(input, true)).toMatch(/^G001 \| ATTENDING \| 2/);
+  });
+  it("attendance workbook lists every guest with name and status", async () => {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load((await buildAttendanceWorkbook(input)) as unknown as ArrayBuffer);
+    const ws = wb.getWorksheet("Attendance")!;
+    expect(ws.getRow(1).getCell(2).value).toBe("Name");
+    expect(ws.getRow(2).getCell(1).value).toBe("G001");
+    expect(ws.getRow(5).getCell(5).value).toBe("NO_REPLY");
+  });
+});
