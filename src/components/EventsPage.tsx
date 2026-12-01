@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Shell, { card } from "./Shell";
 import { Chip, cx, fmtTime, usePoll } from "./ui";
 
@@ -11,14 +11,19 @@ export default function EventsPage() {
   const [q, setQ] = useState("");
   const [f, setF] = useState<"ALL" | "RUNNING" | "CLOSED">("ALL");
 
-  usePoll(async () => {
-    await fetch("/api/cron/tick", { cache: "no-store" }).catch(() => undefined);
+  const load = async () => {
     const r = await fetch("/api/events", { cache: "no-store" });
     const j = await r.json();
     if (j.ok) {
       setEvents(j.events);
       setLoaded(true);
     }
+  };
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  usePoll(async () => {
+    void fetch("/api/cron/tick", { cache: "no-store" }).then(() => loadRef.current()).catch(() => undefined); // background scheduler tick; refresh when done
+    await load();
   }, 15000);
 
   const shown = useMemo(() => {

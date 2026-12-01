@@ -39,14 +39,14 @@ export const POST = safe(async (req: Request) => {
   if (seen) return json({ ok: true, duplicate: true });
 
   // fetch the body (the webhook carries no content)
-  let email: ReceivedEmail = {};
-  if (process.env.RESEND_API_KEY) {
-    const r = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(d.email_id!)}`, {
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
-      signal: AbortSignal.timeout(15_000),
-    }).catch(() => null);
-    if (r?.ok) email = (await r.json().catch(() => ({}))) as ReceivedEmail;
-  }
+  // If the body cannot be fetched we must NOT treat the reply as an empty (unclear) answer: fail so Resend retries.
+  if (!process.env.RESEND_API_KEY) return fail(503, "RESEND_API_KEY is not configured, so the received email body cannot be fetched.");
+  const got = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(d.email_id!)}`, {
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+    signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
+  if (!got || !got.ok) return fail(502, "Could not fetch the received email body from Resend; it will be retried.");
+  const email = (await got.json().catch(() => ({}))) as ReceivedEmail;
   const bodyText = (email.text && email.text.trim()) || (email.html ? htmlToText(email.html) : "");
   const from = email.from || d.from || "";
   const recipients = [...(d.to ?? []), ...(email.to ?? [])];

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Shell, { card, Icon } from "./Shell";
 import { Chip, cx, fmtTime, Issues, usePoll } from "./ui";
 
@@ -24,11 +24,16 @@ function Section({ title, count, children }: { title: string; count: number; chi
 
 export default function AttentionPage() {
   const [d, setD] = useState<Data | null>(null);
-  usePoll(async () => {
-    await fetch("/api/cron/tick", { cache: "no-store" }).catch(() => undefined);
+  const load = async () => {
     const r = await fetch("/api/attention", { cache: "no-store" });
     const j = await r.json();
     if (j.ok) setD(j);
+  };
+  const loadRef = useRef(load);
+  loadRef.current = load;
+  usePoll(async () => {
+    void fetch("/api/cron/tick", { cache: "no-store" }).then(() => loadRef.current()).catch(() => undefined); // background scheduler tick; refresh when done
+    await load();
   }, 15000);
 
   const total = d ? d.rejected_uploads.length + d.failed_emails.length + d.running_events.length : 0;

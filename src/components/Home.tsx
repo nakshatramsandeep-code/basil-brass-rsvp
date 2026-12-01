@@ -32,8 +32,10 @@ export default function Home() {
       setLoaded(true);
     }
   };
+  const loadRef = useRef(refresh);
+  loadRef.current = refresh;
   usePoll(async () => {
-    await fetch("/api/cron/tick", { cache: "no-store" }).catch(() => undefined); // dashboard-driven scheduler tick
+    void fetch("/api/cron/tick", { cache: "no-store" }).then(() => loadRef.current()).catch(() => undefined); // background scheduler tick; refresh when done
     await refresh();
   }, 15000);
 

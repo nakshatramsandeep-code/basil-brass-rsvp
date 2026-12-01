@@ -177,12 +177,15 @@ async function main() {
   if (SECRET) {
     console.log("\n# reminders (time-travel ticks)");
     const tick = (minutes: number) => api("GET", `/api/cron/tick?now=${encodeURIComponent(new Date(t0 + minutes * 60000).toISOString())}`, { headers: { "x-cron-secret": SECRET } });
-    let tk = await tick(14);
-    eq("no reminders before the gap", tk.data.reminders, 0);
-    tk = await tick(16);
-    eq("reminder #1 to the 4 guests with no reply (G004,G008,G009,G010)", tk.data.reminders, 4);
-    tk = await tick(16.5);
-    eq("tick is idempotent (no duplicate #1)", tk.data.reminders, 0);
+    // the tick's clock applies to every running event, so count THIS event's reminder emails
+    const remN = async () => (await api("GET", `/api/events/${EV}`)).data.emails.filter((e: { type: string }) => e.type === "REMINDER").length;
+    await sleep(2500); // let the upload-triggered background tick finish (a locked event is skipped by design)
+    await tick(14);
+    eq("no reminders before the gap", await remN(), 0);
+    await tick(16);
+    eq("reminder #1 to the 4 guests with no reply (G004,G008,G009,G010)", await remN(), 4);
+    await tick(16.5);
+    eq("tick is idempotent (no duplicate #1)", await remN(), 4);
   } else console.log("\n# reminders: SKIPPED (set CRON_SECRET to time-travel)");
 
   x = await reply(from("G008"), "yes +2, veg please", 20);
@@ -192,10 +195,11 @@ async function main() {
 
   if (SECRET) {
     const tick = (minutes: number) => api("GET", `/api/cron/tick?now=${encodeURIComponent(new Date(t0 + minutes * 60000).toISOString())}`, { headers: { "x-cron-secret": SECRET } });
-    let tk = await tick(31);
-    eq("reminder #2 only to still-silent guests (G004,G010)", tk.data.reminders, 2);
-    tk = await tick(44);
-    eq("no third reminder", tk.data.reminders, 0);
+    const remN2 = async () => (await api("GET", `/api/events/${EV}`)).data.emails.filter((e: { type: string }) => e.type === "REMINDER").length;
+    await tick(31);
+    eq("reminder #2 only to still-silent guests (G004,G010): 4 + 2", await remN2(), 6);
+    await tick(44);
+    eq("no third reminder", await remN2(), 6);
     d = (await api("GET", `/api/events/${EV}`)).data;
     const rem = d.emails.filter((e: { type: string }) => e.type === "REMINDER");
     eq("6 reminders in total (never more than 2 per guest)", rem.length, 6);

@@ -54,7 +54,7 @@ export default function EventView({ id }: { id: string }) {
   const loadRef = useRef(load);
   loadRef.current = load;
   usePoll(async () => {
-    await fetch("/api/cron/tick", { cache: "no-store" }).catch(() => undefined);
+    void fetch("/api/cron/tick", { cache: "no-store" }).then(() => loadRef.current()).catch(() => undefined); // background scheduler tick; refresh when done
     await load();
   }, 15000);
 

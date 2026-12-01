@@ -19,6 +19,16 @@ export type UploadResult =
   | { ok: true; status: 201; eventId: string; guests: number; t0: string; closesAt: string; warnings: ValidationIssue[] }
   | { ok: false; status: 422; errors: ValidationIssue[]; warnings: ValidationIssue[]; uploadId: number | null };
 
+/** Drizzle wraps driver errors, so look at the cause chain and the Postgres code 23505. */
+function isUniqueViolation(e: unknown): boolean {
+  for (let cur: unknown = e, i = 0; cur && i < 5; i++) {
+    const o = cur as { code?: string; message?: string; cause?: unknown };
+    if (o.code === "23505" || /duplicate key value|unique constraint/i.test(o.message ?? "")) return true;
+    cur = o.cause;
+  }
+  return false;
+}
+
 export async function ingestUpload(buf: Buffer, filename: string | null): Promise<UploadResult> {
   const d = db();
   const parsed = await parseWorkbook(buf);
@@ -98,7 +108,7 @@ export async function ingestUpload(buf: Buffer, filename: string | null): Promis
     });
   } catch (e) {
     // concurrent upload of the same event_id loses the race cleanly
-    if (/duplicate key|unique/i.test((e as Error).message)) {
+    if (isUniqueViolation(e)) {
       return reject([...issues, { severity: "error", sheet: "Event", row: 2, column: "event_id", message: `event_id "${ev.eventId}" already exists.`, fix: "Use a new, unique event_id." }]);
     }
     throw e;
@@ -337,15 +347,17 @@ export async function listEvents() {
   const d = db();
   const evs = await d.select().from(schema.events).orderBy(desc(schema.events.createdAt)).limit(100);
   const uploads = await d.select().from(schema.uploads).where(eq(schema.uploads.status, "REJECTED")).orderBy(desc(schema.uploads.createdAt)).limit(3);
-  const out = [];
-  for (const e of evs) {
-    const rows = await d.select().from(schema.guests).where(eq(schema.guests.eventId, e.eventId)).orderBy(asc(schema.guests.ord));
+  const all = evs.length ? await d.select().from(schema.guests).where(inArray(schema.guests.eventId, evs.map((e) => e.eventId))).orderBy(asc(schema.guests.ord)) : [];
+  const byEvent = new Map<string, GuestRow[]>();
+  for (const g of all) (byEvent.get(g.eventId) ?? byEvent.set(g.eventId, []).get(g.eventId)!).push(g);
+  const out = evs.map((e) => {
+    const rows = byEvent.get(e.eventId) ?? [];
     const { summary } = computeState(e, rows);
-    out.push({
+    return {
       event_id: e.eventId, name: e.name, status: e.status, guests: rows.length, venue_capacity: e.venueCapacity,
       headcount: summary.totalHeadcount, t0: e.t0.toISOString(), closes_at: e.closesAt.toISOString(), closed_at: e.closedAt?.toISOString() ?? null,
-    });
-  }
+    };
+  });
   const rej = await d.select().from(schema.emails).where(eq(schema.emails.type, "REJECTION")).orderBy(desc(schema.emails.id)).limit(20);
   return {
     events: out,
