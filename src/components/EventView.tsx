@@ -86,7 +86,7 @@ export default function EventView({ id }: { id: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <a href="/" className="text-sm text-basil-700 hover:underline">&larr; All events</a>
+          <a href="/events" className="text-sm text-basil-700 hover:underline">&larr; All events</a>
           <h1 className="mt-2 font-serif text-4xl font-semibold text-stone-900">{d.event.name}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-600">
             <span className="font-mono font-semibold">{d.event.event_id}</span>

@@ -40,7 +40,7 @@ export default function EventsPage() {
             <h1 className="font-serif text-2xl font-semibold text-stone-900">All events</h1>
             <p className="text-sm text-stone-500">Every guest list you have uploaded.</p>
           </div>
-          <a href="/" className="rounded-xl bg-[#1f6b47] px-4 py-2 text-sm font-semibold text-white hover:bg-[#185a3b]">Upload a guest list</a>
+          <a href="/dashboard" className="rounded-xl bg-[#1f6b47] px-4 py-2 text-sm font-semibold text-white hover:bg-[#185a3b]">Upload a guest list</a>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {(["ALL", "RUNNING", "CLOSED"] as const).map((k) => (

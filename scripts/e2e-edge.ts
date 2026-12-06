@@ -391,7 +391,9 @@ async function main() {
     check("no email in this event went to anyone but guests and the host", d.emails.every((e: Em) => e.to === "host@edge.test" || e.to.endsWith("@edge.test")));
   }
   {
-    for (const p of ["/", "/events", "/attention", "/health", "/event/does-not-exist"]) eq(`page ${p} -> 200`, (await fetch(BASE + p)).status, 200);
+    for (const p of ["/", "/dashboard", "/events", "/attention", "/health", "/event/does-not-exist"]) eq(`page ${p} -> 200`, (await fetch(BASE + p)).status, 200);
+    const land = await (await fetch(BASE + "/")).text();
+    check("home page explains the app, has a tutorial and links to the dashboard", /Know exactly how many are coming/.test(land) && /tutorial/i.test(land) && /href="\/dashboard"/.test(land));
     eq("unknown route -> 404", (await fetch(BASE + "/no/such/page")).status, 404);
     const att = (await api("GET", "/api/attention")).data;
     check("/api/attention shape", att.ok && Array.isArray(att.rejected_uploads) && Array.isArray(att.failed_emails) && Array.isArray(att.running_events));

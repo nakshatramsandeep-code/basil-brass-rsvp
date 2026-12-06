@@ -29,7 +29,8 @@ export function Icon({ name, className }: { name: keyof typeof ICON; className?:
 export const card = "rounded-2xl bg-white shadow-sm ring-1 ring-black/5";
 
 const NAV = [
-  { label: "Home", href: "/", icon: "home" as const },
+  { label: "How it works", href: "/", icon: "file" as const },
+  { label: "Dashboard", href: "/dashboard", icon: "home" as const },
   { label: "All events", href: "/events", icon: "events" as const },
   { label: "Needs attention", href: "/attention", icon: "alert" as const },
   { label: "System health", href: "/health", icon: "pulse" as const },

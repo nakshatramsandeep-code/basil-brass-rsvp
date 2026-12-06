@@ -166,16 +166,21 @@ $env:CRON_SECRET="..."; npm run e2e -- https://<your-app>.vercel.app
 7. **2:30 Final** - show the `[EV-01] Final headcount` email with its two attachments (`attendance_EV-01.xlsx`, `caterer_EV-01.xlsx`), the exact graded lines at `GET /api/events/<id>/final`, a late reply being ignored, and that the numbers match the dashboard.
 8. **2:50 Wrap** - GitHub repo, `npm test` and `scripts/e2e.ts` passing.
 
-## Demo video (screen recording + your own voice)
+## Demo video
 
-1. **Record the screen** - `scripts/record-demo.ts` drives your installed Chrome through the whole story (bad file, good file, replies, reminders, close, final numbers, other pages) with on-screen captions, at a calm pace of about 3 minutes. Run it against a server in `EMAIL_MODE=log` on a disposable database:
+`scripts/record-demo.ts` drives your installed Chrome through the whole story (bad file, good file, replies, reminders, close, final numbers, other pages) with on-screen captions. Run it against a server in `EMAIL_MODE=log` on a disposable database:
 
-   ```powershell
-   $env:BASE_URL="http://localhost:3000"; $env:CRON_SECRET="..."; npm run demo:record
-   ```
+```powershell
+$env:BASE_URL="http://localhost:3000"; $env:CRON_SECRET="..."; npm run demo:record
+```
 
-   Outputs in `demo/`: `basil-brass-demo-silent.mp4`, `timeline.json` and `narration-script.txt` (each line with the moment it belongs to).
+Outputs in `demo/` (git-ignored): `basil-brass-demo-silent.mp4`, `timeline.json` and `narration-script.txt`. Requires Chrome and ffmpeg on the PATH (or set `CHROME_PATH` / `FFMPEG_PATH`).
 
-2. **Add your voice** - `npm run demo:studio` opens a small local page (http://localhost:3400) that plays the silent video, shows the line to read at the right moment (a teleprompter), records your microphone, and mixes your voice into `demo/basil-brass-demo-my-voice.mp4`. It has a microphone test and a rehearsal mode that does not record. Everything stays on your computer.
+## Pages
 
-Requires Chrome and ffmpeg on the PATH (or set `CHROME_PATH` / `FFMPEG_PATH`).
+| Path | What it is |
+|---|---|
+| `/` | Landing page: what the app does, a five-step interactive tutorial, the rules and an FAQ |
+| `/dashboard` | Upload a guest list (drag and drop), recent events and rejected uploads |
+| `/events`, `/attention`, `/health` | All events, things needing attention, system health |
+| `/event/<id>` | Live event page: countdown, headcount, guests, escalations, files, email log |

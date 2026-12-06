@@ -3,7 +3,6 @@
  *   BASE_URL=http://localhost:3300 CRON_SECRET=demosecret npx tsx scripts/record-demo.ts
  * Run it against a server in EMAIL_MODE=log on a disposable database.
  * Outputs in demo/: basil-brass-demo-silent.mp4, timeline.json, narration-script.txt
- * Then record your own voice with:  npm run demo:studio
  */
 import ExcelJS from "exceljs";
 import { chromium, type Page } from "playwright-core";
