@@ -173,3 +173,13 @@ $env:CRON_SECRET="..."; npm run e2e -- https://<your-app>.vercel.app
 ```powershell
 $env:BASE_URL="http://localhost:3000"; $env:CRON_SECRET="..."; npx tsx scripts/record-demo.ts   # -> demo/basil-brass-demo.mp4
 ```
+
+### Narration
+
+`record-demo.ts` also generates a spoken track (offline Windows text-to-speech, voice `Microsoft Zira Desktop`; override with `VOICE_NAME`) and mixes each line in at the exact moment its scene starts, so the voice and the screen stay in sync. Outputs in `demo/`: `basil-brass-demo.mp4` (narrated), `basil-brass-demo-silent.mp4` (no audio) and `narration-script.txt` (the lines in order). Set `NARRATE=0` for a silent recording.
+
+To use **your own voice** instead, read `narration-script.txt` while watching the silent video, record it, then replace the audio:
+
+```powershell
+ffmpeg -i demo/basil-brass-demo-silent.mp4 -i my-voice.m4a -map 0:v -map 1:a -c:v copy -c:a aac -shortest demo/my-demo.mp4
+```
