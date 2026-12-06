@@ -75,11 +75,6 @@ export default function Landing() {
             <a href="/dashboard" className="rounded-xl px-5 py-3 font-semibold text-white shadow-sm" style={{ background: green }}>Upload a guest list</a>
             <a href="#tutorial" className="rounded-xl border-2 bg-white px-5 py-3 font-semibold" style={{ borderColor: green, color: green }}>See how it works</a>
           </div>
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-600">
-            {["No login or setup", "Excel in, headcount out", "We never email your caterer"].map((t) => (
-              <li key={t} className="flex items-center gap-1.5"><span className="font-bold" style={{ color: green }}>&#10003;</span>{t}</li>
-            ))}
-          </ul>
         </div>
 
         {/* product glimpse */}
