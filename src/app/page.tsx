@@ -1,7 +1,7 @@
 import Tutorial from "@/components/Tutorial";
 
 export const metadata = {
-  title: "Basil & Brass RSVP Headcount: know exactly how many are coming",
+  title: "Basil & Brass RSVP Headcount: a headcount you can trust",
   description: "Upload one Excel guest list and Basil & Brass takes care of the rest: invitations, reminders, replies and a dependable final headcount for the host.",
 };
 
@@ -67,7 +67,7 @@ export default function Landing() {
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 md:grid-cols-[1.1fr_0.9fr] md:pt-16">
         <div>
           <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">Built for event teams</span>
-          <h1 className="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl">Know exactly how many are coming, without chasing a single guest.</h1>
+          <h1 className="mt-4 font-serif text-4xl font-semibold leading-tight sm:text-5xl">Get a headcount you can trust, without chasing a single guest.</h1>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-stone-600">
             Upload <b>one Excel guest list</b>. We invite every guest, follow up with the ones who go quiet, understand what they write back, and send the host a <b>dependable final headcount</b>, with a file the caterer can use.
           </p>
@@ -190,7 +190,7 @@ export default function Landing() {
       {/* ---------- call to action ---------- */}
       <section className="px-4 py-14">
         <div className="mx-auto max-w-4xl rounded-3xl p-8 text-center text-white sm:p-12" style={{ background: "linear-gradient(135deg,#17361f,#1f6b47 60%,#2f8f5e)" }}>
-          <h2 className="font-serif text-3xl font-semibold sm:text-4xl">Ready for a headcount you can rely on?</h2>
+          <h2 className="font-serif text-3xl font-semibold sm:text-4xl">Ready to stop chasing RSVPs?</h2>
           <p className="mx-auto mt-3 max-w-xl leading-relaxed text-emerald-50/90">Download the template, add your guests and event details, and upload it. Invitations go out the moment your file is accepted.</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <a href="/dashboard" className="rounded-xl bg-white px-5 py-3 font-semibold" style={{ color: green }}>Upload a guest list</a>
