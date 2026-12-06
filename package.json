@@ -11,7 +11,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "fixtures": "tsx scripts/make-fixtures.ts",
-    "e2e": "tsx scripts/e2e.ts"
+    "e2e": "tsx scripts/e2e.ts",
+    "demo:record": "tsx scripts/record-demo.ts",
+    "demo:studio": "node scripts/voice-studio.mjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

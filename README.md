@@ -166,20 +166,16 @@ $env:CRON_SECRET="..."; npm run e2e -- https://<your-app>.vercel.app
 7. **2:30 Final** - show the `[EV-01] Final headcount` email with its two attachments (`attendance_EV-01.xlsx`, `caterer_EV-01.xlsx`), the exact graded lines at `GET /api/events/<id>/final`, a late reply being ignored, and that the numbers match the dashboard.
 8. **2:50 Wrap** - GitHub repo, `npm test` and `scripts/e2e.ts` passing.
 
-## Recording the demo video
+## Demo video (screen recording + your own voice)
 
-`scripts/record-demo.ts` drives your installed Chrome through the whole story (bad file, good file, replies, reminders, close, final numbers, other pages) with on-screen captions and stitches the frames with ffmpeg. Run it against a server in `EMAIL_MODE=log` on a disposable database:
+1. **Record the screen** - `scripts/record-demo.ts` drives your installed Chrome through the whole story (bad file, good file, replies, reminders, close, final numbers, other pages) with on-screen captions, at a calm pace of about 3 minutes. Run it against a server in `EMAIL_MODE=log` on a disposable database:
 
-```powershell
-$env:BASE_URL="http://localhost:3000"; $env:CRON_SECRET="..."; npx tsx scripts/record-demo.ts   # -> demo/basil-brass-demo.mp4
-```
+   ```powershell
+   $env:BASE_URL="http://localhost:3000"; $env:CRON_SECRET="..."; npm run demo:record
+   ```
 
-### Narration
+   Outputs in `demo/`: `basil-brass-demo-silent.mp4`, `timeline.json` and `narration-script.txt` (each line with the moment it belongs to).
 
-`record-demo.ts` also generates a spoken track (offline Windows text-to-speech, voice `Microsoft Zira Desktop`; override with `VOICE_NAME`) and mixes each line in at the exact moment its scene starts, so the voice and the screen stay in sync. Outputs in `demo/`: `basil-brass-demo.mp4` (narrated), `basil-brass-demo-silent.mp4` (no audio) and `narration-script.txt` (the lines in order). Set `NARRATE=0` for a silent recording.
+2. **Add your voice** - `npm run demo:studio` opens a small local page (http://localhost:3400) that plays the silent video, shows the line to read at the right moment (a teleprompter), records your microphone, and mixes your voice into `demo/basil-brass-demo-my-voice.mp4`. It has a microphone test and a rehearsal mode that does not record. Everything stays on your computer.
 
-To use **your own voice** instead, read `narration-script.txt` while watching the silent video, record it, then replace the audio:
-
-```powershell
-ffmpeg -i demo/basil-brass-demo-silent.mp4 -i my-voice.m4a -map 0:v -map 1:a -c:v copy -c:a aac -shortest demo/my-demo.mp4
-```
+Requires Chrome and ffmpeg on the PATH (or set `CHROME_PATH` / `FFMPEG_PATH`).
